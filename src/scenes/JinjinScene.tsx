@@ -1,7 +1,7 @@
 import { AbsoluteFill } from "remotion";
-import { GradientBackdrop } from "../components/GradientBackdrop";
-import { FloatingPhotoCard } from "../components/FloatingPhotoCard";
-import { LivelyCaption } from "../components/LivelyCaption";
+import { WoodDeskBackdrop } from "../components/WoodDeskBackdrop";
+import { PolaroidPhoto } from "../components/PolaroidPhoto";
+import { DocCaption } from "../components/DocCaption";
 
 // The interesting thing here is already the point of the shot -- those
 // blue eyes. Tight portrait crop, no background distraction to compete
@@ -9,14 +9,14 @@ import { LivelyCaption } from "../components/LivelyCaption";
 export const JinjinScene: React.FC<{ durationInFrames: number }> = () => {
   return (
     <AbsoluteFill>
-      <GradientBackdrop variant="purple-yellow" angle={135} />
-      <FloatingPhotoCard
+      <WoodDeskBackdrop />
+      <PolaroidPhoto
         src="images/jinjin.jpg"
         objectPosition="60% 30%"
-        aspectRatio={0.9}
-        settleRotationDeg={-2.5}
+        settleRotationDeg={-3}
+        label="Jinjin"
       />
-      <LivelyCaption text="nutrición premium | gatos felices 😻✨" position="bottom" />
+      <DocCaption startFrame={16}>nutrición premium, gatos felices 😻</DocCaption>
     </AbsoluteFill>
   );
 };

@@ -18,7 +18,7 @@ const DOSAGE_START = ROW_START + INGREDIENTS.length * ROW_STAGGER + 14;
 export const IngredientsScene: React.FC<{ durationInFrames: number }> = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const { purpleDark, yellow, white } = EDIT_CONFIG.brand;
+  const { navyDark, orange, white } = EDIT_CONFIG.brand;
 
   // callback emoji from the intro: pops big, shrinks into a small badge
   // next to the title as it fades in.
@@ -30,19 +30,19 @@ export const IngredientsScene: React.FC<{ durationInFrames: number }> = () => {
 
   return (
     <AbsoluteFill>
-      <GradientBackdrop variant="yellow-purple" angle={120} />
+      <GradientBackdrop variant="orange-navy" angle={120} />
       <AbsoluteFill style={{ alignItems: "center", justifyContent: "center" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 26 }}>
           <div
             style={{
               fontSize: 54 * Math.min(emojiPop, 1) * (emojiScale / 2.2 + 0.5),
               transform: `scale(${emojiScale})`,
-              filter: `drop-shadow(0 0 22px ${yellow})`,
+              filter: `drop-shadow(0 0 22px ${orange})`,
             }}
           >
             🐟
           </div>
-          <GlowText fontSize={52} weight={900} color={purpleDark} glowColor={white} startFrame={4}>
+          <GlowText fontSize={52} weight={900} color={navyDark} glowColor={white} startFrame={4}>
             ingredientes
           </GlowText>
         </div>
@@ -79,7 +79,7 @@ export const IngredientsScene: React.FC<{ durationInFrames: number }> = () => {
                     fontFamily: EDIT_CONFIG.fontFamily,
                     fontWeight: 700,
                     fontSize: 32,
-                    color: purpleDark,
+                    color: navyDark,
                   }}
                 >
                   {ing.text}
@@ -90,10 +90,10 @@ export const IngredientsScene: React.FC<{ durationInFrames: number }> = () => {
         </div>
 
         <div style={{ height: 30 }} />
-        <GlowText fontSize={34} weight={700} color={purpleDark} glowColor={white} startFrame={DOSAGE_START}>
+        <GlowText fontSize={34} weight={700} color={navyDark} glowColor={white} startFrame={DOSAGE_START}>
           recomendado: 3 al 5% del peso ⚖️
         </GlowText>
-        <GlowText fontSize={30} weight={600} color={purpleDark} glowColor={white} startFrame={DOSAGE_START + 6}>
+        <GlowText fontSize={30} weight={600} color={navyDark} glowColor={white} startFrame={DOSAGE_START + 6}>
           ideal de tu gato
         </GlowText>
       </AbsoluteFill>

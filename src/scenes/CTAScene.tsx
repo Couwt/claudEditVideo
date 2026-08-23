@@ -1,17 +1,21 @@
-import { AbsoluteFill, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
 import { GradientBackdrop } from "../components/GradientBackdrop";
 import { EDIT_CONFIG } from "../config/editConfig";
+import { backOut } from "../config/easing";
 
 export const CTAScene: React.FC<{ durationInFrames: number }> = () => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const { yellow, white } = EDIT_CONFIG.brand;
-  const pop = spring({ frame, fps, config: { damping: 13, stiffness: 190 } });
+  const { orange, white } = EDIT_CONFIG.brand;
+  const pop = interpolate(frame, [0, 20], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: backOut(1.6),
+  });
   const scale = 0.85 + pop * 0.15;
 
   return (
     <AbsoluteFill>
-      <GradientBackdrop variant="purple-solid" angle={145} />
+      <GradientBackdrop variant="navy-solid" angle={145} />
       <AbsoluteFill
         style={{
           alignItems: "center",
@@ -37,7 +41,7 @@ export const CTAScene: React.FC<{ durationInFrames: number }> = () => {
             fontFamily: EDIT_CONFIG.fontFamily,
             fontWeight: 800,
             fontSize: 34,
-            color: yellow,
+            color: orange,
             marginTop: 22,
           }}
         >
@@ -48,7 +52,7 @@ export const CTAScene: React.FC<{ durationInFrames: number }> = () => {
             fontFamily: EDIT_CONFIG.fontFamily,
             fontWeight: 500,
             fontSize: 26,
-            color: "#e8e0ff",
+            color: "#e0ddf5",
             marginTop: 6,
           }}
         >

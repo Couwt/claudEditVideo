@@ -2,25 +2,25 @@ import { AbsoluteFill } from "remotion";
 import { EDIT_CONFIG } from "../config/editConfig";
 
 type Props = {
-  variant?: "purple-yellow" | "yellow-purple" | "purple-solid" | "yellow-solid" | "white-solid";
+  variant?: "navy-orange" | "orange-navy" | "navy-solid" | "orange-solid" | "white-solid";
   angle?: number;
 };
 
-// The flat / half-gradient backdrops from the reference style -- a solid
-// field or a soft two-tone split, instead of a busy photographic
-// background. This is what makes the product photos "pop" on top.
+// The flat / half-gradient backdrops used for UI-style scenes (the search
+// bar, the ingredient card) -- a solid field or a soft two-tone split, in
+// the brand's navy/orange, not a busy photographic background.
 export const GradientBackdrop: React.FC<Props> = ({
-  variant = "purple-yellow",
+  variant = "navy-orange",
   angle = 125,
 }) => {
-  const { purple, purpleDark, yellow, white } = EDIT_CONFIG.brand;
+  const { navy, navyDark, orange, white } = EDIT_CONFIG.brand;
 
   const backgrounds: Record<string, string> = {
-    "purple-yellow": `linear-gradient(${angle}deg, ${purpleDark} 0%, ${purple} 42%, ${purple} 58%, ${yellow} 100%)`,
-    "yellow-purple": `linear-gradient(${angle}deg, ${yellow} 0%, ${yellow} 42%, ${purple} 58%, ${purpleDark} 100%)`,
-    "purple-solid": `linear-gradient(${angle}deg, ${purpleDark} 0%, ${purple} 100%)`,
-    "yellow-solid": `linear-gradient(${angle}deg, ${yellow} 0%, #fffbd6 100%)`,
-    "white-solid": `linear-gradient(${angle}deg, ${white} 0%, #f4f2ff 100%)`,
+    "navy-orange": `linear-gradient(${angle}deg, ${navyDark} 0%, ${navy} 42%, ${navy} 58%, ${orange} 100%)`,
+    "orange-navy": `linear-gradient(${angle}deg, ${orange} 0%, ${orange} 42%, ${navy} 58%, ${navyDark} 100%)`,
+    "navy-solid": `linear-gradient(${angle}deg, ${navyDark} 0%, ${navy} 100%)`,
+    "orange-solid": `linear-gradient(${angle}deg, ${orange} 0%, #ffab6e 100%)`,
+    "white-solid": `linear-gradient(${angle}deg, ${white} 0%, #ece9fb 100%)`,
   };
 
   return (

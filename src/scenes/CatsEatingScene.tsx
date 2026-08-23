@@ -1,7 +1,7 @@
 import { AbsoluteFill } from "remotion";
-import { GradientBackdrop } from "../components/GradientBackdrop";
-import { FloatingPhotoCard } from "../components/FloatingPhotoCard";
-import { LivelyCaption } from "../components/LivelyCaption";
+import { WoodDeskBackdrop } from "../components/WoodDeskBackdrop";
+import { PolaroidPhoto } from "../components/PolaroidPhoto";
+import { DocCaption } from "../components/DocCaption";
 
 // The interesting thing in this photo is the action -- three cats mid-meal.
 // Crop tight on the eating action (bottom-left third) instead of showing
@@ -9,14 +9,14 @@ import { LivelyCaption } from "../components/LivelyCaption";
 export const CatsEatingScene: React.FC<{ durationInFrames: number }> = () => {
   return (
     <AbsoluteFill>
-      <GradientBackdrop variant="purple-yellow" angle={125} />
-      <FloatingPhotoCard
+      <WoodDeskBackdrop />
+      <PolaroidPhoto
         src="images/cats-eating.jpg"
         objectPosition="30% 62%"
-        aspectRatio={0.82}
-        settleRotationDeg={-3}
+        settleRotationDeg={-4}
+        label="comida real"
       />
-      <LivelyCaption text="esto es | comer de verdad 🐟" position="bottom" />
+      <DocCaption startFrame={16}>esto es comer de verdad 🐟</DocCaption>
     </AbsoluteFill>
   );
 };

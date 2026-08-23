@@ -1,5 +1,6 @@
 import { interpolate, useCurrentFrame } from "remotion";
 import { EDIT_CONFIG } from "../config/editConfig";
+import { powerOut } from "../config/easing";
 
 type Props = {
   children: React.ReactNode;
@@ -18,7 +19,7 @@ export const GlowText: React.FC<Props> = ({
   children,
   fontSize,
   color = EDIT_CONFIG.brand.white,
-  glowColor = EDIT_CONFIG.brand.yellow,
+  glowColor = EDIT_CONFIG.brand.orange,
   weight = 800,
   startFrame = 0,
   style,
@@ -29,6 +30,7 @@ export const GlowText: React.FC<Props> = ({
   const appear = interpolate(local, [0, 14], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
+    easing: powerOut(2),
   });
   // glow pulses in a bit stronger right on entrance, then settles
   const glowPulse = interpolate(local, [0, 10, 26], [0, 1.6, 0.9], {

@@ -20,18 +20,29 @@ export const EDIT_CONFIG = {
     brightness: 1.02,
   },
 
-  // Brand
+  // Brand -- Puralegria's official identity (navy blended with a touch of
+  // purple, per brand owner's note), not the earlier ad hoc purple/yellow.
   brand: {
     name: "PurAlegría Pets",
     handle: "@puralegriapetsfood",
     website: "puralegriapets.com",
-    purple: "#4b14ca",
-    purpleDark: "#2f0d82",
-    yellow: "#f9f871",
-    white: "#ffffff",
+    navy: "#3a2496",
+    navyDark: "#1c1256",
+    lavender: "#8b8dce",
+    white: "#fefefc",
+    orange: "#eb7732",
+  },
+
+  // The "documentary desk" look: real photos presented as Polaroids on a
+  // textured wood surface, instead of a flat gradient card.
+  desk: {
+    woodDark: "#2c1e16",
+    woodLight: "#4a3324",
+    polaroidWhite: "#faf8f2",
   },
 
   fontFamily: "Montserrat",
+  serifFontFamily: "EB Garamond",
 
   // Word-group caption reveal: lively, hand-placed feel -- varied size,
   // a little rotation jitter, alternating brand colors. Not a uniform

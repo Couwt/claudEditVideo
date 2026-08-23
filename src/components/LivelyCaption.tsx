@@ -1,5 +1,6 @@
-import { random, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { interpolate, random, useCurrentFrame } from "remotion";
 import { EDIT_CONFIG } from "../config/editConfig";
+import { backOut } from "../config/easing";
 
 type Props = {
   /** Phrase chunks separated by "|". Keep each chunk short (2-5 words). */
@@ -9,28 +10,27 @@ type Props = {
   position?: "top" | "bottom";
 };
 
-const PALETTE_KEYS = ["white", "yellow"] as const;
+const PALETTE_KEYS = ["white", "orange"] as const;
 
 // A caption that reads as hand-placed rather than machine-generated: each
 // phrase chunk gets its own size, a few degrees of rotation, and a
-// slightly staggered pop-in, cycling between the brand's white and
-// yellow. Chunks are separated by "|" in the source text so each scene
-// controls exactly where a line breaks.
+// slightly staggered back.out(1.7) pop-in, cycling between the brand's
+// white and orange. Chunks are separated by "|" in the source text so
+// each scene controls exactly where a line breaks.
 export const LivelyCaption: React.FC<Props> = ({
   text,
   startFrame = 0,
   position = "bottom",
 }) => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const { yellow, white, purpleDark } = EDIT_CONFIG.brand;
+  const { white, orange, navyDark } = EDIT_CONFIG.brand;
   const { baseFontSize, groupStaggerFrames } = EDIT_CONFIG.caption;
 
   const chunks = text.split("|").map((c) => c.trim());
   const local = frame - startFrame;
 
   const colorFor = (key: (typeof PALETTE_KEYS)[number]) =>
-    key === "white" ? white : yellow;
+    key === "white" ? white : orange;
 
   return (
     <div
@@ -53,12 +53,13 @@ export const LivelyCaption: React.FC<Props> = ({
         const colorKey = PALETTE_KEYS[i % PALETTE_KEYS.length];
 
         const appearAt = i * groupStaggerFrames;
-        const pop = spring({
-          frame: local - appearAt,
-          fps,
-          config: { damping: 11, mass: 0.6, stiffness: 170 },
+        const local2 = local - appearAt;
+        const isVisible = local2 >= 0;
+        const pop = interpolate(local2, [0, 16], [0, 1], {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+          easing: backOut(1.7),
         });
-        const isVisible = local >= appearAt;
 
         return (
           <div
@@ -70,14 +71,14 @@ export const LivelyCaption: React.FC<Props> = ({
               lineHeight: 1.05,
               color: colorFor(colorKey),
               textAlign: "center",
-              transform: `translateX(${shiftX}px) rotate(${rotate}deg) scale(${isVisible ? interpolateScale(pop) : 0.4})`,
-              opacity: isVisible ? Math.min(pop * 1.4, 1) : 0,
+              transform: `translateX(${shiftX}px) rotate(${rotate}deg) scale(${isVisible ? pop : 0.4})`,
+              opacity: isVisible ? 1 : 0,
               textShadow: [
-                `0 0 14px ${purpleDark}`,
+                `0 0 14px ${navyDark}`,
                 "0 4px 0 rgba(0,0,0,0.25)",
                 "0 6px 18px rgba(0,0,0,0.35)",
               ].join(", "),
-              WebkitTextStroke: `1.5px ${purpleDark}`,
+              WebkitTextStroke: `1.5px ${navyDark}`,
             }}
           >
             {chunk}
@@ -87,8 +88,3 @@ export const LivelyCaption: React.FC<Props> = ({
     </div>
   );
 };
-
-function interpolateScale(pop: number) {
-  // slight overshoot so the pop-in feels bouncy, not mechanical
-  return 0.7 + pop * 0.3 + Math.max(0, pop - 1) * -0.4;
-}

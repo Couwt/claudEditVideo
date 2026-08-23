@@ -10,6 +10,7 @@ import { GradientBackdrop } from "../components/GradientBackdrop";
 import { MagnifyingGlass } from "../components/MagnifyingGlass";
 import { GlowText } from "../components/GlowText";
 import { EDIT_CONFIG } from "../config/editConfig";
+import { backOut, elasticOut, powerInOut, powerOut } from "../config/easing";
 
 const TYPED_TEXT = "comida real para gato";
 
@@ -40,14 +41,21 @@ const clampInterp = (
 
 export const SearchIntroScene: React.FC<{ durationInFrames: number }> = () => {
   const frame = useCurrentFrame();
-  const { purpleDark, yellow, white } = EDIT_CONFIG.brand;
+  const { navyDark, orange, white } = EDIT_CONFIG.brand;
 
-  // --- magnifying glass: pop in center, then shrink + glow + move left ---
-  const popScale = clampInterp(frame, [0, 10], [0.3, 1.15]);
-  const settleScale = clampInterp(frame, [10, P.glassPopEnd], [1.15, 1]);
-  const bigScale = frame < 10 ? popScale : settleScale;
+  // --- magnifying glass: pop in center (GSAP back.out(1.7) overshoot),
+  // then shrink + glow + move left ---
+  const bigScale = interpolate(frame, [0, P.glassPopEnd], [0.3, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: backOut(1.7),
+  });
 
-  const shrinkProgress = clampInterp(frame, [P.shrinkStart, P.shrinkEnd], [0, 1]);
+  const shrinkProgress = interpolate(frame, [P.shrinkStart, P.shrinkEnd], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: powerOut(3),
+  });
   const glassX = interpolate(shrinkProgress, [0, 1], [0, -260]);
   const glowOpacity = interpolate(
     frame,
@@ -66,8 +74,12 @@ export const SearchIntroScene: React.FC<{ durationInFrames: number }> = () => {
   const showBigGlass = frame < P.shrinkEnd;
   const glassScale = frame < P.shrinkStart ? bigScale : interpolate(shrinkProgress, [0, 1], [bigScale, 1]);
 
-  // --- search input: draws open, holds the small magnifier + typed text ---
-  const inputWidth = clampInterp(frame, [P.inputOpenStart, P.inputOpenEnd], [0, 760]);
+  // --- search input: draws open (power3.out), holds the small magnifier + typed text ---
+  const inputWidth = interpolate(frame, [P.inputOpenStart, P.inputOpenEnd], [0, 760], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: powerOut(3),
+  });
   const inputOpacity = clampInterp(frame, [P.inputOpenStart, P.inputOpenStart + 6], [0, 1]);
 
   const typedCount = Math.floor(
@@ -92,12 +104,14 @@ export const SearchIntroScene: React.FC<{ durationInFrames: number }> = () => {
     { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
   );
 
-  const logoPulse = interpolate(
-    frame,
-    [P.clickHit, P.clickHit + 5, P.clickHit + 18],
-    [1, 1.32, 1],
-    { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
-  );
+  // GSAP elastic.out(1, 0.3) click feedback -- the one deliberately
+  // "juicy" bounce in this scene, reserved for the moment of impact.
+  const logoElastic = interpolate(frame, [P.clickHit, P.clickHit + 26], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: elasticOut(1, 0.3),
+  });
+  const logoPulse = interpolate(logoElastic, [0, 1], [1, 1.22]);
   const logoGlow = interpolate(
     frame,
     [P.clickHit, P.clickHit + 4, P.clickHit + 22],
@@ -105,15 +119,24 @@ export const SearchIntroScene: React.FC<{ durationInFrames: number }> = () => {
     { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
   );
 
-  // --- everything slides left off-canvas, brand reveal slides in ---
-  const groupSlideX = clampInterp(frame, [P.slideStart, P.slideEnd], [0, -1400]);
+  // --- everything slides left off-canvas (power2.inOut -- eases in and
+  // out of the drag rather than a linear slide), brand reveal slides in ---
+  const groupSlideX = interpolate(frame, [P.slideStart, P.slideEnd], [0, -1400], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: powerInOut(2),
+  });
   const groupOpacity = clampInterp(frame, [P.slideStart + 8, P.slideEnd], [1, 0]);
-  const revealX = clampInterp(frame, [P.slideStart + 2, P.slideStart + 20], [180, 0]);
+  const revealX = interpolate(frame, [P.slideStart + 2, P.slideStart + 20], [180, 0], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: powerOut(2),
+  });
   const revealOpacity = clampInterp(frame, [P.slideStart + 2, P.slideStart + 22], [0, 1]);
 
   return (
     <AbsoluteFill>
-      <GradientBackdrop variant="purple-solid" angle={135} />
+      <GradientBackdrop variant="navy-solid" angle={135} />
 
       {/* group: magnifier + input + logo, all move/fade together at the end */}
       <AbsoluteFill
@@ -135,10 +158,10 @@ export const SearchIntroScene: React.FC<{ durationInFrames: number }> = () => {
                   borderRadius: "50%",
                   transform: `translate(-50%, -50%) scale(${haloScale})`,
                   opacity: haloOpacity,
-                  background: `radial-gradient(circle, ${yellow}99 0%, transparent 70%)`,
+                  background: `radial-gradient(circle, ${orange}99 0%, transparent 70%)`,
                 }}
               />
-              <MagnifyingGlass size={220} color={white} glowOpacity={glowOpacity} glowColor={yellow} />
+              <MagnifyingGlass size={220} color={white} glowOpacity={glowOpacity} glowColor={orange} />
             </div>
           </AbsoluteFill>
         )}
@@ -162,7 +185,7 @@ export const SearchIntroScene: React.FC<{ durationInFrames: number }> = () => {
           >
             {!showBigGlass && (
               <div style={{ flexShrink: 0 }}>
-                <MagnifyingGlass size={44} color={purpleDark} />
+                <MagnifyingGlass size={44} color={navyDark} />
               </div>
             )}
             <div
@@ -170,7 +193,7 @@ export const SearchIntroScene: React.FC<{ durationInFrames: number }> = () => {
                 fontFamily: EDIT_CONFIG.fontFamily,
                 fontWeight: 600,
                 fontSize: 40,
-                color: purpleDark,
+                color: navyDark,
                 whiteSpace: "nowrap",
               }}
             >
@@ -187,15 +210,15 @@ export const SearchIntroScene: React.FC<{ durationInFrames: number }> = () => {
                 width: 64,
                 height: 64,
                 borderRadius: "50%",
-                background: purpleDark,
+                background: navyDark,
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 transform: `scale(${logoPulse})`,
-                boxShadow: `0 0 ${28 * logoGlow}px ${yellow}, 0 0 ${12 * logoGlow}px ${white}`,
+                boxShadow: `0 0 ${28 * logoGlow}px ${orange}, 0 0 ${12 * logoGlow}px ${white}`,
               }}
             >
-              <span style={{ fontSize: 30, fontWeight: 900, color: yellow, fontFamily: EDIT_CONFIG.fontFamily }}>
+              <span style={{ fontSize: 30, fontWeight: 900, color: orange, fontFamily: EDIT_CONFIG.fontFamily }}>
                 P
               </span>
             </div>
@@ -226,15 +249,15 @@ export const SearchIntroScene: React.FC<{ durationInFrames: number }> = () => {
           opacity: revealOpacity,
         }}
       >
-        <GlowText fontSize={34} weight={600} color="#e8e0ff" glowColor={yellow}>
+        <GlowText fontSize={34} weight={600} color="#e8e0ff" glowColor={orange}>
           te presentamos la línea
         </GlowText>
         <div style={{ height: 8 }} />
-        <GlowText fontSize={92} weight={900} color={white} glowColor={yellow}>
+        <GlowText fontSize={92} weight={900} color={white} glowColor={orange}>
           BioFelis
         </GlowText>
         <div style={{ height: 8 }} />
-        <GlowText fontSize={38} weight={600} color={yellow} glowColor={yellow}>
+        <GlowText fontSize={38} weight={600} color={orange} glowColor={orange}>
           de PurAlegría 💜
         </GlowText>
       </AbsoluteFill>
