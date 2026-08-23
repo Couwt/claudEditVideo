@@ -1,25 +1,21 @@
 import { AbsoluteFill } from "remotion";
-import { KenBurnsImage } from "../components/KenBurnsImage";
-import { Caption } from "../components/Caption";
+import { GradientBackdrop } from "../components/GradientBackdrop";
+import { FloatingPhotoCard } from "../components/FloatingPhotoCard";
+import { LivelyCaption } from "../components/LivelyCaption";
 
-export const PaoScene: React.FC<{ durationInFrames: number }> = ({
-  durationInFrames,
-}) => {
+// The interesting thing in this photo is Pao's expression -- crop in on
+// the face/eyes rather than the garage background around him.
+export const PaoScene: React.FC<{ durationInFrames: number }> = () => {
   return (
-    <AbsoluteFill style={{ backgroundColor: "#0b0b0b" }}>
-      <KenBurnsImage
+    <AbsoluteFill>
+      <GradientBackdrop variant="yellow-solid" angle={100} />
+      <FloatingPhotoCard
         src="images/pao.jpg"
-        durationInFrames={durationInFrames}
-        direction="in"
-        objectPosition="center 35%"
+        objectPosition="center 22%"
+        aspectRatio={0.78}
+        settleRotationDeg={2.5}
       />
-      <AbsoluteFill
-        style={{
-          background:
-            "linear-gradient(to top, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0) 40%)",
-        }}
-      />
-      <Caption text="Hasta los más pequeños lo disfrutan" startFrame={10} />
+      <LivelyCaption text="hasta los más | chiquitos lo aman 🐾😻" position="bottom" />
     </AbsoluteFill>
   );
 };

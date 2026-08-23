@@ -1,7 +1,9 @@
 import { Audio, Sequence, staticFile } from "remotion";
 import { EDIT_CONFIG } from "../config/editConfig";
-import { IntroScene } from "../scenes/IntroScene";
+import { HookScene } from "../scenes/HookScene";
+import { QuestionScene } from "../scenes/QuestionScene";
 import { CatsEatingScene } from "../scenes/CatsEatingScene";
+import { BiofelisScene } from "../scenes/BiofelisScene";
 import { BowlScene } from "../scenes/BowlScene";
 import { PaoScene } from "../scenes/PaoScene";
 import { JinjinScene } from "../scenes/JinjinScene";
@@ -9,12 +11,13 @@ import { CTAScene } from "../scenes/CTAScene";
 
 const { scenes, sfx } = EDIT_CONFIG;
 
-// Scene order + a short whoosh under every cut. The cut itself stays a
-// hard cut (per the brief: the transition is the cut, not a wipe/fade) --
-// the whoosh is just a couple of frames of audio glue under it.
+// Scene order + a short whoosh under every cut. Fast hook up front, then
+// one quick beat per idea -- nothing lingers.
 const order = [
-  { key: "intro", duration: scenes.intro, Component: IntroScene },
+  { key: "hook", duration: scenes.hook, Component: HookScene },
+  { key: "question", duration: scenes.question, Component: QuestionScene },
   { key: "catsEating", duration: scenes.catsEating, Component: CatsEatingScene },
+  { key: "biofelis", duration: scenes.biofelis, Component: BiofelisScene },
   { key: "bowl", duration: scenes.bowl, Component: BowlScene },
   { key: "pao", duration: scenes.pao, Component: PaoScene },
   { key: "jinjin", duration: scenes.jinjin, Component: JinjinScene },
@@ -28,7 +31,6 @@ export const PuraAlegriaReel: React.FC = () => {
     cursor += scene.duration;
     cuts.push(cursor);
   }
-  // Drop the very last "cut" (end of video, nothing to glue).
   cuts.pop();
 
   return (
@@ -47,8 +49,8 @@ export const PuraAlegriaReel: React.FC = () => {
       })()}
 
       {cuts.map((cutFrame) => (
-        <Sequence key={cutFrame} from={cutFrame - 6} durationInFrames={16}>
-          <Audio src={staticFile(sfx.whoosh)} volume={0.35} />
+        <Sequence key={cutFrame} from={cutFrame - 5} durationInFrames={14}>
+          <Audio src={staticFile(sfx.whoosh)} volume={0.3} />
         </Sequence>
       ))}
     </>

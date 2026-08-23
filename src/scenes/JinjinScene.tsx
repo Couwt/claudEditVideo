@@ -1,25 +1,22 @@
 import { AbsoluteFill } from "remotion";
-import { KenBurnsImage } from "../components/KenBurnsImage";
-import { Caption } from "../components/Caption";
+import { GradientBackdrop } from "../components/GradientBackdrop";
+import { FloatingPhotoCard } from "../components/FloatingPhotoCard";
+import { LivelyCaption } from "../components/LivelyCaption";
 
-export const JinjinScene: React.FC<{ durationInFrames: number }> = ({
-  durationInFrames,
-}) => {
+// The interesting thing here is already the point of the shot -- those
+// blue eyes. Tight portrait crop, no background distraction to compete
+// with the "elegant" feel the photo already has.
+export const JinjinScene: React.FC<{ durationInFrames: number }> = () => {
   return (
-    <AbsoluteFill style={{ backgroundColor: "#0b0b0b" }}>
-      <KenBurnsImage
+    <AbsoluteFill>
+      <GradientBackdrop variant="purple-yellow" angle={135} />
+      <FloatingPhotoCard
         src="images/jinjin.jpg"
-        durationInFrames={durationInFrames}
-        direction="pan-left"
-        objectPosition="center 30%"
+        objectPosition="60% 30%"
+        aspectRatio={0.9}
+        settleRotationDeg={-2.5}
       />
-      <AbsoluteFill
-        style={{
-          background:
-            "linear-gradient(to top, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0) 40%)",
-        }}
-      />
-      <Caption text="Nutrición premium para gatos exigentes" startFrame={10} />
+      <LivelyCaption text="nutrición premium | gatos felices 😻✨" position="bottom" />
     </AbsoluteFill>
   );
 };

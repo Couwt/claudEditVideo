@@ -1,65 +1,58 @@
 import { AbsoluteFill, spring, useCurrentFrame, useVideoConfig } from "remotion";
-import { KenBurnsImage } from "../components/KenBurnsImage";
+import { GradientBackdrop } from "../components/GradientBackdrop";
 import { EDIT_CONFIG } from "../config/editConfig";
 
-export const CTAScene: React.FC<{ durationInFrames: number }> = ({
-  durationInFrames,
-}) => {
+export const CTAScene: React.FC<{ durationInFrames: number }> = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const { brand } = EDIT_CONFIG;
-  const textIn = spring({ frame: frame - 6, fps, config: { damping: 200 } });
+  const { yellow, white } = EDIT_CONFIG.brand;
+  const pop = spring({ frame, fps, config: { damping: 13, stiffness: 190 } });
+  const scale = 0.85 + pop * 0.15;
 
   return (
-    <AbsoluteFill style={{ backgroundColor: "#0b0b0b" }}>
-      <KenBurnsImage
-        src="images/biofelis-package.jpg"
-        durationInFrames={durationInFrames}
-        direction="in"
-      />
-      <AbsoluteFill
-        style={{ backgroundColor: "rgba(0,0,0,0.55)" }}
-      />
+    <AbsoluteFill>
+      <GradientBackdrop variant="purple-solid" angle={145} />
       <AbsoluteFill
         style={{
           alignItems: "center",
           justifyContent: "center",
-          opacity: textIn,
-          transform: `translateY(${(1 - textIn) * 16}px)`,
+          transform: `scale(${scale})`,
+          opacity: Math.min(pop * 1.3, 1),
         }}
       >
         <div
           style={{
-            fontFamily: "Inter, system-ui, sans-serif",
+            fontFamily: EDIT_CONFIG.fontFamily,
             fontWeight: 900,
-            fontSize: 58,
-            color: "#ffffff",
+            fontSize: 60,
+            color: white,
             textAlign: "center",
+            transform: "rotate(-1.5deg)",
           }}
         >
-          Pur<span style={{ color: brand.highlight }}>A</span>legría Pets
+          tu gato lo necesita 💜
         </div>
         <div
           style={{
-            fontFamily: "Inter, system-ui, sans-serif",
-            fontWeight: 600,
-            fontSize: 32,
-            color: brand.highlight,
-            marginTop: 14,
+            fontFamily: EDIT_CONFIG.fontFamily,
+            fontWeight: 800,
+            fontSize: 34,
+            color: yellow,
+            marginTop: 22,
           }}
         >
-          {brand.handle}
+          {EDIT_CONFIG.brand.handle}
         </div>
         <div
           style={{
-            fontFamily: "Inter, system-ui, sans-serif",
-            fontWeight: 400,
+            fontFamily: EDIT_CONFIG.fontFamily,
+            fontWeight: 500,
             fontSize: 26,
-            color: "#e8e8e8",
+            color: "#e8e0ff",
             marginTop: 6,
           }}
         >
-          {brand.website}
+          {EDIT_CONFIG.brand.website}
         </div>
       </AbsoluteFill>
     </AbsoluteFill>

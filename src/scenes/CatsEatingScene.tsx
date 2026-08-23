@@ -1,25 +1,22 @@
 import { AbsoluteFill } from "remotion";
-import { KenBurnsImage } from "../components/KenBurnsImage";
-import { Caption } from "../components/Caption";
+import { GradientBackdrop } from "../components/GradientBackdrop";
+import { FloatingPhotoCard } from "../components/FloatingPhotoCard";
+import { LivelyCaption } from "../components/LivelyCaption";
 
-export const CatsEatingScene: React.FC<{ durationInFrames: number }> = ({
-  durationInFrames,
-}) => {
+// The interesting thing in this photo is the action -- three cats mid-meal.
+// Crop tight on the eating action (bottom-left third) instead of showing
+// the whole empty room.
+export const CatsEatingScene: React.FC<{ durationInFrames: number }> = () => {
   return (
-    <AbsoluteFill style={{ backgroundColor: "#0b0b0b" }}>
-      <KenBurnsImage
+    <AbsoluteFill>
+      <GradientBackdrop variant="purple-yellow" angle={125} />
+      <FloatingPhotoCard
         src="images/cats-eating.jpg"
-        durationInFrames={durationInFrames}
-        direction="pan-right"
-        objectPosition="center 30%"
+        objectPosition="30% 62%"
+        aspectRatio={0.82}
+        settleRotationDeg={-3}
       />
-      <AbsoluteFill
-        style={{
-          background:
-            "linear-gradient(to top, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0) 40%)",
-        }}
-      />
-      <Caption text="Alimentación BARF real, la que disfrutan de verdad" startFrame={10} />
+      <LivelyCaption text="esto es | comer de verdad 🐟" position="bottom" />
     </AbsoluteFill>
   );
 };

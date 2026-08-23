@@ -2,6 +2,9 @@ import "./index.css";
 import { Composition } from "remotion";
 import { PuraAlegriaReel } from "./compositions/PuraAlegriaReel";
 import { EDIT_CONFIG, TOTAL_DURATION_FRAMES } from "./config/editConfig";
+import { ensureFontsLoaded } from "./config/fonts";
+
+ensureFontsLoaded();
 
 export const RemotionRoot: React.FC = () => {
   return (

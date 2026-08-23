@@ -9,14 +9,14 @@ export const EDIT_CONFIG = {
   // Ken Burns (subtle zoom/pan on still photos)
   zoom: {
     min: 1.0,
-    max: 1.06, // stays inside the 103%-108% range requested
-    panPx: 18, // max lateral drift in pixels over a scene
+    max: 1.07,
+    panPx: 18,
   },
 
   // Color grade applied to every photo (clean + natural, not a heavy LUT)
   colorGrade: {
     contrast: 1.08,
-    saturate: 1.12,
+    saturate: 1.14,
     brightness: 1.02,
   },
 
@@ -25,25 +25,33 @@ export const EDIT_CONFIG = {
     name: "PurAlegría Pets",
     handle: "@puralegriapetsfood",
     website: "puralegriapets.com",
-    accent: "#2f4ea8", // from the Biofelis label
-    highlight: "#f4c542", // warm yellow for caption emphasis
+    purple: "#4b14ca",
+    purpleDark: "#2f0d82",
+    yellow: "#f9f871",
+    white: "#ffffff",
   },
 
-  // Caption reveal (word-by-word highlight, for the voiceover added later in CapCut)
+  fontFamily: "Montserrat",
+
+  // Word-group caption reveal: lively, hand-placed feel -- varied size,
+  // a little rotation jitter, alternating brand colors. Not a uniform
+  // robotic word-by-word crawl.
   caption: {
-    fontSize: 64,
-    wordStaggerFrames: 6,
+    baseFontSize: 62,
+    groupStaggerFrames: 8,
   },
 
-  // Scene durations in frames (30fps). Varies on purpose: a beauty shot
-  // (Pao, Jinjin) breathes longer than the quick product/ingredient beats.
+  // Scene durations in frames (30fps). Fast hook, then quick product
+  // beats -- nothing lingers past what it needs to say.
   scenes: {
-    intro: 75, // 2.5s
-    catsEating: 165, // 5.5s
-    bowl: 120, // 4.0s
-    pao: 120, // 4.0s
-    jinjin: 120, // 4.0s
-    cta: 75, // 2.5s
+    hook: 26, // ~0.9s
+    question: 40, // ~1.3s
+    catsEating: 70, // ~2.3s
+    biofelis: 72, // ~2.4s
+    bowl: 66, // ~2.2s
+    pao: 60, // ~2.0s
+    jinjin: 66, // ~2.2s
+    cta: 64, // ~2.1s
   },
 
   sfx: {
