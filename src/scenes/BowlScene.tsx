@@ -26,7 +26,7 @@ export const BowlScene: React.FC<{ durationInFrames: number }> = () => {
           <Audio src={staticFile(EDIT_CONFIG.sfx.foodPop)} volume={0.9} />
         </Sequence>
       ))}
-      <LivelyCaption text="ingredientes reales ✅ | nada de relleno" position="bottom" />
+      <LivelyCaption text="mira esa textura 😍 | fresco de verdad" position="bottom" />
     </AbsoluteFill>
   );
 };

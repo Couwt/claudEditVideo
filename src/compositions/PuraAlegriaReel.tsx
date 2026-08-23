@@ -1,9 +1,8 @@
 import { Audio, Sequence, staticFile } from "remotion";
 import { EDIT_CONFIG } from "../config/editConfig";
-import { HookScene } from "../scenes/HookScene";
-import { QuestionScene } from "../scenes/QuestionScene";
+import { SearchIntroScene } from "../scenes/SearchIntroScene";
+import { IngredientsScene } from "../scenes/IngredientsScene";
 import { CatsEatingScene } from "../scenes/CatsEatingScene";
-import { BiofelisScene } from "../scenes/BiofelisScene";
 import { BowlScene } from "../scenes/BowlScene";
 import { PaoScene } from "../scenes/PaoScene";
 import { JinjinScene } from "../scenes/JinjinScene";
@@ -11,27 +10,28 @@ import { CTAScene } from "../scenes/CTAScene";
 
 const { scenes, sfx } = EDIT_CONFIG;
 
-// Scene order + a short whoosh under every cut. Fast hook up front, then
-// one quick beat per idea -- nothing lingers.
+// Scene order + a short whoosh under every cut (the search-intro and
+// ingredients scenes carry their own internal sound design, so cuts
+// around them are quieter).
 const order = [
-  { key: "hook", duration: scenes.hook, Component: HookScene },
-  { key: "question", duration: scenes.question, Component: QuestionScene },
-  { key: "catsEating", duration: scenes.catsEating, Component: CatsEatingScene },
-  { key: "biofelis", duration: scenes.biofelis, Component: BiofelisScene },
-  { key: "bowl", duration: scenes.bowl, Component: BowlScene },
-  { key: "pao", duration: scenes.pao, Component: PaoScene },
-  { key: "jinjin", duration: scenes.jinjin, Component: JinjinScene },
-  { key: "cta", duration: scenes.cta, Component: CTAScene },
+  { key: "searchIntro", duration: scenes.searchIntro, Component: SearchIntroScene, whooshOut: false },
+  { key: "ingredients", duration: scenes.ingredients, Component: IngredientsScene, whooshOut: true },
+  { key: "catsEating", duration: scenes.catsEating, Component: CatsEatingScene, whooshOut: true },
+  { key: "bowl", duration: scenes.bowl, Component: BowlScene, whooshOut: true },
+  { key: "pao", duration: scenes.pao, Component: PaoScene, whooshOut: true },
+  { key: "jinjin", duration: scenes.jinjin, Component: JinjinScene, whooshOut: true },
+  { key: "cta", duration: scenes.cta, Component: CTAScene, whooshOut: false },
 ] as const;
 
 export const PuraAlegriaReel: React.FC = () => {
-  let cursor = 0;
   const cuts: number[] = [];
-  for (const scene of order) {
-    cursor += scene.duration;
-    cuts.push(cursor);
+  {
+    let cursor = 0;
+    for (const scene of order) {
+      cursor += scene.duration;
+      if (scene.whooshOut) cuts.push(cursor);
+    }
   }
-  cuts.pop();
 
   return (
     <>

@@ -41,13 +41,14 @@ export const EDIT_CONFIG = {
     groupStaggerFrames: 8,
   },
 
-  // Scene durations in frames (30fps). Fast hook, then quick product
-  // beats -- nothing lingers past what it needs to say.
+  // Scene durations in frames (30fps). The search-intro carries its own
+  // internal choreography (see SearchIntroScene's phase table); the rest
+  // are quick single-idea beats -- nothing lingers past what it needs to
+  // say.
   scenes: {
-    hook: 26, // ~0.9s
-    question: 40, // ~1.3s
+    searchIntro: 195, // ~6.5s -- magnifier -> search -> click -> brand reveal
+    ingredients: 160, // ~5.3s -- ingredient list + dosage
     catsEating: 70, // ~2.3s
-    biofelis: 72, // ~2.4s
     bowl: 66, // ~2.2s
     pao: 60, // ~2.0s
     jinjin: 66, // ~2.2s
