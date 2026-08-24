@@ -5,3 +5,7 @@ dist
 
 # Ignore the output video from Git but not videos you import into src/.
 out
+
+# Third-party reference clips used for style analysis only -- never committed
+# (copyrighted source material, not part of this project's assets).
+reference_material
