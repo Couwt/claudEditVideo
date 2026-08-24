@@ -44,26 +44,17 @@ export const EDIT_CONFIG = {
   fontFamily: "Montserrat",
   serifFontFamily: "EB Garamond",
 
-  // Word-group caption reveal: lively, hand-placed feel -- varied size,
-  // a little rotation jitter, alternating brand colors. Not a uniform
-  // robotic word-by-word crawl.
-  caption: {
-    baseFontSize: 62,
-    groupStaggerFrames: 8,
-  },
-
-  // Scene durations in frames (30fps). The search-intro carries its own
-  // internal choreography (see SearchIntroScene's phase table); the rest
-  // are quick single-idea beats -- nothing lingers past what it needs to
-  // say.
+  // Shot lengths in frames (30fps). Every shot is a full-frame photograph
+  // under a moving camera, cut hard to the next one -- long enough to
+  // read the line over it, never long enough to settle.
   scenes: {
-    searchIntro: 195, // ~6.5s -- magnifier -> search -> click -> brand reveal
-    ingredients: 160, // ~5.3s -- ingredient list + dosage
-    catsEating: 70, // ~2.3s
-    bowl: 66, // ~2.2s
-    pao: 60, // ~2.0s
-    jinjin: 66, // ~2.2s
-    cta: 64, // ~2.1s
+    hook: 78, // 2.6s
+    turn: 72, // 2.4s
+    product: 72, // 2.4s
+    ingredients: 110, // 3.7s -- five names need room
+    proof: 66, // 2.2s
+    emotion: 70, // 2.3s
+    cta: 84, // 2.8s
   },
 
   sfx: {
@@ -72,45 +63,9 @@ export const EDIT_CONFIG = {
   },
 } as const;
 
-/** Transition lengths, in frames. */
-export const TRANSITIONS = {
-  slide: 14,
-  dissolve: 16,
-  fade: 14,
-} as const;
-
-// The transition after each scene, in the order PuraAlegriaReel renders
-// them. The last scene has none, so this list is one shorter than
-// `scenes`. Keep it in sync with the composition.
-const TRANSITION_ORDER = [
-  TRANSITIONS.slide, // searchIntro -> ingredients
-  TRANSITIONS.dissolve, // ingredients -> catsEating
-  TRANSITIONS.slide, // catsEating -> bowl
-  TRANSITIONS.slide, // bowl -> pao
-  TRANSITIONS.slide, // pao -> jinjin
-  TRANSITIONS.fade, // jinjin -> cta
-];
-
-// A TransitionSeries overlaps neighbouring scenes for the length of the
-// transition, so the timeline is shorter than the sum of the scenes.
-// Walking it once gives both the total length and the frame each
-// transition begins on (used to place the whoosh under every cut).
-const timeline = (() => {
-  const sceneDurations = Object.values(EDIT_CONFIG.scenes);
-  const startFrames: number[] = [];
-  let cursor = 0;
-
-  sceneDurations.forEach((duration, i) => {
-    cursor += duration;
-    const transition = TRANSITION_ORDER[i];
-    if (transition !== undefined) {
-      cursor -= transition;
-      startFrames.push(cursor);
-    }
-  });
-
-  return { total: cursor, startFrames };
-})();
-
-export const TOTAL_DURATION_FRAMES = timeline.total;
-export const TRANSITION_START_FRAMES = timeline.startFrames;
+// Shots are cut hard against each other, so the timeline is simply their
+// sum -- nothing overlaps.
+export const TOTAL_DURATION_FRAMES = Object.values(EDIT_CONFIG.scenes).reduce(
+  (a, b) => a + b,
+  0,
+);
