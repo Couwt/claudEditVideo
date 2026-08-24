@@ -1,12 +1,12 @@
-import { interpolate, random, useCurrentFrame } from "remotion";
+import { Interactive, interpolate, random, useCurrentFrame } from "remotion";
 import { EDIT_CONFIG } from "../config/editConfig";
-import { backOut } from "../config/easing";
+import { EASE_BACK_OUT } from "../config/easing";
 
 type Props = {
   /** Phrase chunks separated by "|". Keep each chunk short (2-5 words). */
   text: string;
+  name: string;
   startFrame?: number;
-  /** "top" places the caption above the floating card, "bottom" below it. */
   position?: "top" | "bottom";
 };
 
@@ -14,11 +14,11 @@ const PALETTE_KEYS = ["white", "orange"] as const;
 
 // A caption that reads as hand-placed rather than machine-generated: each
 // phrase chunk gets its own size, a few degrees of rotation, and a
-// slightly staggered back.out(1.7) pop-in, cycling between the brand's
-// white and orange. Chunks are separated by "|" in the source text so
-// each scene controls exactly where a line breaks.
+// staggered back-out pop-in, alternating between the brand's white and
+// orange. Chunks are split on "|" so each scene controls its line breaks.
 export const LivelyCaption: React.FC<Props> = ({
   text,
+  name,
   startFrame = 0,
   position = "bottom",
 }) => {
@@ -27,13 +27,10 @@ export const LivelyCaption: React.FC<Props> = ({
   const { baseFontSize, groupStaggerFrames } = EDIT_CONFIG.caption;
 
   const chunks = text.split("|").map((c) => c.trim());
-  const local = frame - startFrame;
-
-  const colorFor = (key: (typeof PALETTE_KEYS)[number]) =>
-    key === "white" ? white : orange;
 
   return (
-    <div
+    <Interactive.Div
+      name={name}
       style={{
         position: "absolute",
         left: "6%",
@@ -47,44 +44,40 @@ export const LivelyCaption: React.FC<Props> = ({
     >
       {chunks.map((chunk, i) => {
         const seed = `${chunk}-${i}`;
-        const sizeMul = 0.82 + random(`size-${seed}`) * 0.5; // 0.82x - 1.32x
-        const rotate = (random(`rot-${seed}`) - 0.5) * 8; // -4..4deg
-        const shiftX = (random(`x-${seed}`) - 0.5) * 30;
-        const colorKey = PALETTE_KEYS[i % PALETTE_KEYS.length];
-
-        const appearAt = i * groupStaggerFrames;
-        const local2 = local - appearAt;
-        const isVisible = local2 >= 0;
-        const pop = interpolate(local2, [0, 16], [0, 1], {
-          extrapolateLeft: "clamp",
-          extrapolateRight: "clamp",
-          easing: backOut(1.7),
-        });
+        const appearAt = startFrame + i * groupStaggerFrames;
 
         return (
-          <div
-            key={i}
+          <Interactive.Div
+            key={chunk}
+            name={`${name} line ${i + 1}`}
             style={{
               fontFamily: EDIT_CONFIG.fontFamily,
               fontWeight: 800,
-              fontSize: baseFontSize * sizeMul,
+              // 0.82x - 1.32x, so lines vary in weight of emphasis
+              fontSize: baseFontSize * (0.82 + random(`size-${seed}`) * 0.5),
               lineHeight: 1.05,
-              color: colorFor(colorKey),
+              color: PALETTE_KEYS[i % PALETTE_KEYS.length] === "white" ? white : orange,
               textAlign: "center",
-              transform: `translateX(${shiftX}px) rotate(${rotate}deg) scale(${isVisible ? pop : 0.4})`,
-              opacity: isVisible ? 1 : 0,
-              textShadow: [
-                `0 0 14px ${navyDark}`,
-                "0 4px 0 rgba(0,0,0,0.25)",
-                "0 6px 18px rgba(0,0,0,0.35)",
-              ].join(", "),
               WebkitTextStroke: `1.5px ${navyDark}`,
+              textShadow: `0 0 14px ${navyDark}, 0 4px 0 rgba(0,0,0,0.25), 0 6px 18px rgba(0,0,0,0.35)`,
+              rotate: `${((random(`rot-${seed}`) - 0.5) * 8).toFixed(2)}deg`,
+              opacity: interpolate(frame, [appearAt, appearAt + 5], [0, 1], {
+                extrapolateLeft: "clamp",
+                extrapolateRight: "clamp",
+              }),
+              scale: interpolate(frame, [appearAt, appearAt + 16], [0.4, 1], {
+                extrapolateLeft: "clamp",
+                extrapolateRight: "clamp",
+                easing: EASE_BACK_OUT,
+                output: "perceptual-scale",
+              }),
+              translate: `${((random(`x-${seed}`) - 0.5) * 30).toFixed(1)}px 0px`,
             }}
           >
             {chunk}
-          </div>
+          </Interactive.Div>
         );
       })}
-    </div>
+    </Interactive.Div>
   );
 };

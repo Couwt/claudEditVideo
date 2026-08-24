@@ -7,7 +7,7 @@ type Props = {
 };
 
 // The flat / half-gradient backdrops used for UI-style scenes (the search
-// bar, the ingredient card) -- a solid field or a soft two-tone split, in
+// bar, the ingredient card) -- a solid field or a soft two-tone split in
 // the brand's navy/orange, not a busy photographic background.
 export const GradientBackdrop: React.FC<Props> = ({
   variant = "navy-orange",
@@ -23,11 +23,5 @@ export const GradientBackdrop: React.FC<Props> = ({
     "white-solid": `linear-gradient(${angle}deg, ${white} 0%, #ece9fb 100%)`,
   };
 
-  return (
-    <AbsoluteFill
-      style={{
-        background: backgrounds[variant],
-      }}
-    />
-  );
+  return <AbsoluteFill name="Backdrop" style={{ background: backgrounds[variant] }} />;
 };

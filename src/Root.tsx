@@ -2,9 +2,8 @@ import "./index.css";
 import { Composition } from "remotion";
 import { PuraAlegriaReel } from "./compositions/PuraAlegriaReel";
 import { EDIT_CONFIG, TOTAL_DURATION_FRAMES } from "./config/editConfig";
-import { ensureFontsLoaded } from "./config/fonts";
-
-ensureFontsLoaded();
+// Side-effect import: awaits the self-hosted font loads before render.
+import "./config/fonts";
 
 export const RemotionRoot: React.FC = () => {
   return (

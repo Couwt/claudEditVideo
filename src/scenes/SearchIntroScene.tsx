@@ -1,16 +1,22 @@
 import {
   AbsoluteFill,
-  Audio,
+  Interactive,
   interpolate,
   Sequence,
   staticFile,
   useCurrentFrame,
 } from "remotion";
+import { Audio } from "@remotion/media";
 import { GradientBackdrop } from "../components/GradientBackdrop";
 import { MagnifyingGlass } from "../components/MagnifyingGlass";
 import { GlowText } from "../components/GlowText";
 import { EDIT_CONFIG } from "../config/editConfig";
-import { backOut, elasticOut, powerInOut, powerOut } from "../config/easing";
+import {
+  EASE_BACK_OUT,
+  EASE_ELASTIC_OUT,
+  EASE_IN_OUT,
+  EASE_OUT,
+} from "../config/easing";
 
 const TYPED_TEXT = "comida real para gato";
 
@@ -29,126 +35,74 @@ const P = {
   slideEnd: 164,
 };
 
-const clampInterp = (
-  frame: number,
-  range: [number, number],
-  out: [number, number],
-) =>
-  interpolate(frame, range, out, {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
+const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
-export const SearchIntroScene: React.FC<{ durationInFrames: number }> = () => {
+export const SearchIntroScene: React.FC = () => {
   const frame = useCurrentFrame();
   const { navyDark, orange, white } = EDIT_CONFIG.brand;
 
-  // --- magnifying glass: pop in center (GSAP back.out(1.7) overshoot),
-  // then shrink + glow + move left ---
-  const bigScale = interpolate(frame, [0, P.glassPopEnd], [0.3, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: backOut(1.7),
-  });
-
-  const shrinkProgress = interpolate(frame, [P.shrinkStart, P.shrinkEnd], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: powerOut(3),
-  });
-  const glassX = interpolate(shrinkProgress, [0, 1], [0, -260]);
-  const glowOpacity = interpolate(
-    frame,
-    [P.shrinkStart, P.shrinkStart + 8, P.shrinkEnd],
-    [0, 1.4, 0.2],
-    { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
-  );
-  const haloScale = clampInterp(frame, [P.shrinkStart, P.shrinkStart + 14], [0.6, 2.6]);
-  const haloOpacity = interpolate(
-    frame,
-    [P.shrinkStart, P.shrinkStart + 4, P.shrinkStart + 16],
-    [0, 0.8, 0],
-    { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
-  );
-
   const showBigGlass = frame < P.shrinkEnd;
-  const glassScale = frame < P.shrinkStart ? bigScale : interpolate(shrinkProgress, [0, 1], [bigScale, 1]);
-
-  // --- search input: draws open (power3.out), holds the small magnifier + typed text ---
-  const inputWidth = interpolate(frame, [P.inputOpenStart, P.inputOpenEnd], [0, 760], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: powerOut(3),
-  });
-  const inputOpacity = clampInterp(frame, [P.inputOpenStart, P.inputOpenStart + 6], [0, 1]);
-
-  const typedCount = Math.floor(
-    clampInterp(frame, [P.typingStart, P.typingEnd], [0, TYPED_TEXT.length]),
-  );
-  const typedText = TYPED_TEXT.slice(0, typedCount);
-  const cursorOn =
-    frame >= P.typingStart && frame < P.clickStart && Math.floor(frame / 8) % 2 === 0;
-
-  // key-tick sfx while typing
+  // key-tick SFX while typing
   const tickFrames: number[] = [];
   for (let f = P.typingStart; f < P.typingEnd; f += 3) tickFrames.push(f);
 
-  // --- click cursor sliding in to the logo button ---
-  const clickProgress = clampInterp(frame, [P.clickStart, P.clickHit], [0, 1]);
-  const pointerX = interpolate(clickProgress, [0, 1], [420, 330]);
-  const pointerY = interpolate(clickProgress, [0, 1], [420, 6]);
-  const pointerOpacity = interpolate(
-    frame,
-    [P.clickStart, P.clickStart + 6, P.clickHit + 10],
-    [0, 1, 0],
-    { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
+  const typedText = TYPED_TEXT.slice(
+    0,
+    Math.floor(
+      interpolate(frame, [P.typingStart, P.typingEnd], [0, TYPED_TEXT.length], clamp),
+    ),
   );
+  const cursorOn =
+    frame >= P.typingStart && frame < P.clickStart && Math.floor(frame / 8) % 2 === 0;
 
-  // GSAP elastic.out(1, 0.3) click feedback -- the one deliberately
-  // "juicy" bounce in this scene, reserved for the moment of impact.
-  const logoElastic = interpolate(frame, [P.clickHit, P.clickHit + 26], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: elasticOut(1, 0.3),
-  });
-  const logoPulse = interpolate(logoElastic, [0, 1], [1, 1.22]);
   const logoGlow = interpolate(
     frame,
     [P.clickHit, P.clickHit + 4, P.clickHit + 22],
     [0, 1.6, 0.4],
-    { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
+    clamp,
   );
 
-  // --- everything slides left off-canvas (power2.inOut -- eases in and
-  // out of the drag rather than a linear slide), brand reveal slides in ---
-  const groupSlideX = interpolate(frame, [P.slideStart, P.slideEnd], [0, -1400], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: powerInOut(2),
-  });
-  const groupOpacity = clampInterp(frame, [P.slideStart + 8, P.slideEnd], [1, 0]);
-  const revealX = interpolate(frame, [P.slideStart + 2, P.slideStart + 20], [180, 0], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: powerOut(2),
-  });
-  const revealOpacity = clampInterp(frame, [P.slideStart + 2, P.slideStart + 22], [0, 1]);
-
   return (
-    <AbsoluteFill>
+    <AbsoluteFill name="Scene: search intro">
       <GradientBackdrop variant="navy-solid" angle={135} />
 
-      {/* group: magnifier + input + logo, all move/fade together at the end */}
+      {/* magnifier + input + logo, all exiting together at the end */}
       <AbsoluteFill
+        name="Search group"
         style={{
-          transform: `translateX(${groupSlideX}px)`,
-          opacity: groupOpacity,
+          translate: interpolate(
+            frame,
+            [P.slideStart, P.slideEnd],
+            ["0px 0px", "-1400px 0px"],
+            { ...clamp, easing: EASE_IN_OUT },
+          ),
+          opacity: interpolate(frame, [P.slideStart + 8, P.slideEnd], [1, 0], clamp),
         }}
       >
-        {showBigGlass && (
-          <AbsoluteFill style={{ alignItems: "center", justifyContent: "center" }}>
-            <div style={{ position: "relative", transform: `translateX(${glassX}px) scale(${glassScale})` }}>
-              <div
+        {showBigGlass ? (
+          <AbsoluteFill
+            name="Big magnifier"
+            style={{ alignItems: "center", justifyContent: "center" }}
+          >
+            <Interactive.Div
+              name="Magnifier holder"
+              style={{
+                position: "relative",
+                translate: interpolate(
+                  frame,
+                  [P.shrinkStart, P.shrinkEnd],
+                  ["0px 0px", "-260px 0px"],
+                  { ...clamp, easing: EASE_OUT },
+                ),
+                scale: interpolate(frame, [0, P.glassPopEnd], [0.3, 1], {
+                  ...clamp,
+                  easing: EASE_BACK_OUT,
+                  output: "perceptual-scale",
+                }),
+              }}
+            >
+              <Interactive.Div
+                name="Glow halo"
                 style={{
                   position: "absolute",
                   left: "50%",
@@ -156,39 +110,76 @@ export const SearchIntroScene: React.FC<{ durationInFrames: number }> = () => {
                   width: 220,
                   height: 220,
                   borderRadius: "50%",
-                  transform: `translate(-50%, -50%) scale(${haloScale})`,
-                  opacity: haloOpacity,
                   background: `radial-gradient(circle, ${orange}99 0%, transparent 70%)`,
+                  translate: "-50% -50%",
+                  scale: interpolate(
+                    frame,
+                    [P.shrinkStart, P.shrinkStart + 14],
+                    [0.6, 2.6],
+                    { ...clamp, output: "perceptual-scale" },
+                  ),
+                  opacity: interpolate(
+                    frame,
+                    [P.shrinkStart, P.shrinkStart + 4, P.shrinkStart + 16],
+                    [0, 0.8, 0],
+                    clamp,
+                  ),
                 }}
               />
-              <MagnifyingGlass size={220} color={white} glowOpacity={glowOpacity} glowColor={orange} />
-            </div>
+              <MagnifyingGlass
+                name="Magnifier"
+                size={220}
+                color={white}
+                glowColor={orange}
+                glowOpacity={interpolate(
+                  frame,
+                  [P.shrinkStart, P.shrinkStart + 8, P.shrinkEnd],
+                  [0, 1.4, 0.2],
+                  clamp,
+                )}
+              />
+            </Interactive.Div>
           </AbsoluteFill>
-        )}
+        ) : null}
 
-        <AbsoluteFill style={{ alignItems: "center", justifyContent: "center" }}>
-          <div
+        <AbsoluteFill
+          name="Search bar row"
+          style={{ alignItems: "center", justifyContent: "center" }}
+        >
+          <Interactive.Div
+            name="Search bar"
             style={{
               display: "flex",
               alignItems: "center",
               gap: 14,
-              width: inputWidth,
               maxWidth: 760,
               height: 108,
-              opacity: inputOpacity,
               background: white,
               borderRadius: 54,
               padding: "0 22px",
               boxShadow: "0 20px 50px rgba(0,0,0,0.35)",
               overflow: "hidden",
+              width: interpolate(
+                frame,
+                [P.inputOpenStart, P.inputOpenEnd],
+                [0, 760],
+                { ...clamp, easing: EASE_OUT },
+              ),
+              opacity: interpolate(
+                frame,
+                [P.inputOpenStart, P.inputOpenStart + 6],
+                [0, 1],
+                clamp,
+              ),
             }}
           >
-            {!showBigGlass && (
+            {showBigGlass ? null : (
               <div style={{ flexShrink: 0 }}>
-                <MagnifyingGlass size={44} color={navyDark} />
+                <MagnifyingGlass name="Search icon" size={44} color={navyDark} />
               </div>
             )}
-            <div
+            <Interactive.Div
+              name="Typed query"
               style={{
                 fontFamily: EDIT_CONFIG.fontFamily,
                 fontWeight: 600,
@@ -199,12 +190,12 @@ export const SearchIntroScene: React.FC<{ durationInFrames: number }> = () => {
             >
               {typedText}
               <span style={{ opacity: cursorOn ? 1 : 0 }}>|</span>
-            </div>
+            </Interactive.Div>
 
             <div style={{ flex: 1 }} />
 
-            {/* logo / search button at the right edge of the input */}
-            <div
+            <Interactive.Div
+              name="Brand button"
               style={{
                 flexShrink: 0,
                 width: 64,
@@ -214,50 +205,87 @@ export const SearchIntroScene: React.FC<{ durationInFrames: number }> = () => {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                transform: `scale(${logoPulse})`,
-                boxShadow: `0 0 ${28 * logoGlow}px ${orange}, 0 0 ${12 * logoGlow}px ${white}`,
+                boxShadow: `0 0 ${(28 * logoGlow).toFixed(1)}px ${orange}, 0 0 ${(12 * logoGlow).toFixed(1)}px ${white}`,
+                // elastic click feedback -- the one juicy bounce in the scene
+                scale: interpolate(frame, [P.clickHit, P.clickHit + 26], [1, 1.22], {
+                  ...clamp,
+                  easing: EASE_ELASTIC_OUT,
+                  output: "perceptual-scale",
+                }),
               }}
             >
-              <span style={{ fontSize: 30, fontWeight: 900, color: orange, fontFamily: EDIT_CONFIG.fontFamily }}>
+              <Interactive.Span
+                name="Brand initial"
+                style={{
+                  fontSize: 30,
+                  fontWeight: 900,
+                  color: orange,
+                  fontFamily: EDIT_CONFIG.fontFamily,
+                }}
+              >
                 P
-              </span>
-            </div>
-          </div>
+              </Interactive.Span>
+            </Interactive.Div>
+          </Interactive.Div>
         </AbsoluteFill>
 
-        {/* click pointer sliding in toward the logo */}
-        <AbsoluteFill style={{ alignItems: "center", justifyContent: "center" }}>
-          <div
+        <AbsoluteFill
+          name="Click pointer layer"
+          style={{ alignItems: "center", justifyContent: "center" }}
+        >
+          <Interactive.Div
+            name="Click pointer"
             style={{
               position: "absolute",
-              transform: `translate(${pointerX}px, ${pointerY}px)`,
-              opacity: pointerOpacity,
               fontSize: 46,
+              translate: interpolate(
+                frame,
+                [P.clickStart, P.clickHit],
+                ["420px 420px", "330px 6px"],
+                { ...clamp, easing: EASE_OUT },
+              ),
+              opacity: interpolate(
+                frame,
+                [P.clickStart, P.clickStart + 6, P.clickHit + 10],
+                [0, 1, 0],
+                clamp,
+              ),
             }}
           >
             👆
-          </div>
+          </Interactive.Div>
         </AbsoluteFill>
       </AbsoluteFill>
 
-      {/* brand reveal, slides in from the right as the search group exits */}
+      {/* brand reveal, sliding in as the search group exits */}
       <AbsoluteFill
+        name="Brand reveal"
         style={{
           alignItems: "center",
           justifyContent: "center",
-          transform: `translateX(${revealX}px)`,
-          opacity: revealOpacity,
+          translate: interpolate(
+            frame,
+            [P.slideStart + 2, P.slideStart + 20],
+            ["180px 0px", "0px 0px"],
+            { ...clamp, easing: EASE_OUT },
+          ),
+          opacity: interpolate(
+            frame,
+            [P.slideStart + 2, P.slideStart + 22],
+            [0, 1],
+            clamp,
+          ),
         }}
       >
-        <GlowText fontSize={34} weight={600} color="#e8e0ff" glowColor={orange}>
+        <GlowText name="Reveal eyebrow" fontSize={34} weight={600} color="#e0ddf5">
           te presentamos la línea
         </GlowText>
         <div style={{ height: 8 }} />
-        <GlowText fontSize={92} weight={900} color={white} glowColor={orange}>
+        <GlowText name="Reveal title" fontSize={92} weight={900} color={white}>
           BioFelis
         </GlowText>
         <div style={{ height: 8 }} />
-        <GlowText fontSize={38} weight={600} color={orange} glowColor={orange}>
+        <GlowText name="Reveal brand" fontSize={38} weight={600} color={orange}>
           de PurAlegría 💜
         </GlowText>
       </AbsoluteFill>

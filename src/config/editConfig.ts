@@ -72,7 +72,45 @@ export const EDIT_CONFIG = {
   },
 } as const;
 
-export const TOTAL_DURATION_FRAMES = Object.values(EDIT_CONFIG.scenes).reduce(
-  (a, b) => a + b,
-  0,
-);
+/** Transition lengths, in frames. */
+export const TRANSITIONS = {
+  slide: 14,
+  dissolve: 16,
+  fade: 14,
+} as const;
+
+// The transition after each scene, in the order PuraAlegriaReel renders
+// them. The last scene has none, so this list is one shorter than
+// `scenes`. Keep it in sync with the composition.
+const TRANSITION_ORDER = [
+  TRANSITIONS.slide, // searchIntro -> ingredients
+  TRANSITIONS.dissolve, // ingredients -> catsEating
+  TRANSITIONS.slide, // catsEating -> bowl
+  TRANSITIONS.slide, // bowl -> pao
+  TRANSITIONS.slide, // pao -> jinjin
+  TRANSITIONS.fade, // jinjin -> cta
+];
+
+// A TransitionSeries overlaps neighbouring scenes for the length of the
+// transition, so the timeline is shorter than the sum of the scenes.
+// Walking it once gives both the total length and the frame each
+// transition begins on (used to place the whoosh under every cut).
+const timeline = (() => {
+  const sceneDurations = Object.values(EDIT_CONFIG.scenes);
+  const startFrames: number[] = [];
+  let cursor = 0;
+
+  sceneDurations.forEach((duration, i) => {
+    cursor += duration;
+    const transition = TRANSITION_ORDER[i];
+    if (transition !== undefined) {
+      cursor -= transition;
+      startFrames.push(cursor);
+    }
+  });
+
+  return { total: cursor, startFrames };
+})();
+
+export const TOTAL_DURATION_FRAMES = timeline.total;
+export const TRANSITION_START_FRAMES = timeline.startFrames;

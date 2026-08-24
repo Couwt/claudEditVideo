@@ -1,9 +1,10 @@
-import { interpolate, useCurrentFrame } from "remotion";
+import { Interactive, interpolate, useCurrentFrame } from "remotion";
 import { EDIT_CONFIG } from "../config/editConfig";
-import { powerOut } from "../config/easing";
+import { EASE_OUT } from "../config/easing";
 
 type Props = {
   children: React.ReactNode;
+  name: string;
   startFrame?: number;
   fontSize?: number;
   color?: string;
@@ -11,26 +12,21 @@ type Props = {
 };
 
 // The elegant italic-serif "investigative reveal" caption from the
-// documentary reference -- a quiet fade + rise instead of the bold,
+// documentary reference -- a quiet fade + rise, in contrast to the bold
 // multi-size LivelyCaption used for punchier UI/CTA moments.
 export const DocCaption: React.FC<Props> = ({
   children,
+  name,
   startFrame = 0,
   fontSize = 44,
   color = EDIT_CONFIG.brand.white,
   position = "bottom",
 }) => {
   const frame = useCurrentFrame();
-  const local = frame - startFrame;
-
-  const appear = interpolate(local, [0, 18], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: powerOut(2),
-  });
 
   return (
-    <div
+    <Interactive.Div
+      name={name}
       style={{
         position: "absolute",
         left: "8%",
@@ -43,12 +39,25 @@ export const DocCaption: React.FC<Props> = ({
         fontSize,
         lineHeight: 1.25,
         color,
-        opacity: appear,
-        transform: `translateY(${(1 - appear) * 22}px)`,
         textShadow: "0 3px 14px rgba(0,0,0,0.55)",
+        opacity: interpolate(frame, [startFrame, startFrame + 18], [0, 1], {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+          easing: EASE_OUT,
+        }),
+        translate: interpolate(
+          frame,
+          [startFrame, startFrame + 18],
+          ["0px 22px", "0px 0px"],
+          {
+            extrapolateLeft: "clamp",
+            extrapolateRight: "clamp",
+            easing: EASE_OUT,
+          },
+        ),
       }}
     >
       {children}
-    </div>
+    </Interactive.Div>
   );
 };

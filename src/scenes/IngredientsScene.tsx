@@ -1,7 +1,8 @@
-import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Interactive, interpolate, useCurrentFrame } from "remotion";
 import { GradientBackdrop } from "../components/GradientBackdrop";
 import { GlowText } from "../components/GlowText";
 import { EDIT_CONFIG } from "../config/editConfig";
+import { EASE_BACK_OUT } from "../config/easing";
 
 const INGREDIENTS = [
   { emoji: "🐟", text: "sardina, caballa o bonito" },
@@ -15,52 +16,60 @@ const ROW_START = 24;
 const ROW_STAGGER = 14;
 const DOSAGE_START = ROW_START + INGREDIENTS.length * ROW_STAGGER + 14;
 
-export const IngredientsScene: React.FC<{ durationInFrames: number }> = () => {
+export const IngredientsScene: React.FC = () => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
   const { navyDark, orange, white } = EDIT_CONFIG.brand;
 
-  // callback emoji from the intro: pops big, shrinks into a small badge
-  // next to the title as it fades in.
-  const emojiPop = spring({ frame, fps, config: { damping: 10, stiffness: 200, mass: 0.5 } });
-  const emojiScale = interpolate(frame, [0, 14], [2.2, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
-
   return (
-    <AbsoluteFill>
+    <AbsoluteFill name="Scene: ingredients">
       <GradientBackdrop variant="orange-navy" angle={120} />
-      <AbsoluteFill style={{ alignItems: "center", justifyContent: "center" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 26 }}>
-          <div
+      <AbsoluteFill
+        name="Ingredients stack"
+        style={{ alignItems: "center", justifyContent: "center" }}
+      >
+        <Interactive.Div
+          name="Ingredients heading"
+          style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 26 }}
+        >
+          <Interactive.Div
+            name="Fish badge"
             style={{
-              fontSize: 54 * Math.min(emojiPop, 1) * (emojiScale / 2.2 + 0.5),
-              transform: `scale(${emojiScale})`,
+              fontSize: 54,
               filter: `drop-shadow(0 0 22px ${orange})`,
+              // callback to the intro: pops in oversized, settles to a badge
+              scale: interpolate(frame, [0, 14], [2.2, 1], {
+                extrapolateLeft: "clamp",
+                extrapolateRight: "clamp",
+                easing: EASE_BACK_OUT,
+                output: "perceptual-scale",
+              }),
             }}
           >
             🐟
-          </div>
-          <GlowText fontSize={52} weight={900} color={navyDark} glowColor={white} startFrame={4}>
+          </Interactive.Div>
+          <GlowText
+            name="Ingredients title"
+            fontSize={52}
+            weight={900}
+            color={navyDark}
+            glowColor={white}
+            startFrame={4}
+          >
             ingredientes
           </GlowText>
-        </div>
+        </Interactive.Div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 14, alignItems: "center" }}>
+        <Interactive.Div
+          name="Ingredient rows"
+          style={{ display: "flex", flexDirection: "column", gap: 14, alignItems: "center" }}
+        >
           {INGREDIENTS.map((ing, i) => {
             const appearAt = ROW_START + i * ROW_STAGGER;
-            const local = frame - appearAt;
-            const pop = spring({
-              frame: local,
-              fps,
-              config: { damping: 13, stiffness: 190, mass: 0.6 },
-            });
-            const visible = local >= 0;
 
             return (
-              <div
+              <Interactive.Div
                 key={ing.text}
+                name={`Ingredient: ${ing.text}`}
                 style={{
                   display: "flex",
                   alignItems: "center",
@@ -68,13 +77,34 @@ export const IngredientsScene: React.FC<{ durationInFrames: number }> = () => {
                   background: "rgba(255,255,255,0.92)",
                   borderRadius: 40,
                   padding: "14px 30px",
-                  opacity: visible ? Math.min(pop * 1.3, 1) : 0,
-                  transform: `translateX(${visible ? (1 - Math.min(pop, 1)) * -60 : -60}px) scale(${0.85 + Math.min(pop, 1) * 0.15})`,
-                  boxShadow: `0 0 24px rgba(75,20,202,0.25)`,
+                  boxShadow: "0 0 24px rgba(28,18,86,0.25)",
+                  opacity: interpolate(frame, [appearAt, appearAt + 6], [0, 1], {
+                    extrapolateLeft: "clamp",
+                    extrapolateRight: "clamp",
+                  }),
+                  translate: interpolate(
+                    frame,
+                    [appearAt, appearAt + 16],
+                    ["-60px 0px", "0px 0px"],
+                    {
+                      extrapolateLeft: "clamp",
+                      extrapolateRight: "clamp",
+                      easing: EASE_BACK_OUT,
+                    },
+                  ),
+                  scale: interpolate(frame, [appearAt, appearAt + 16], [0.85, 1], {
+                    extrapolateLeft: "clamp",
+                    extrapolateRight: "clamp",
+                    easing: EASE_BACK_OUT,
+                    output: "perceptual-scale",
+                  }),
                 }}
               >
-                <span style={{ fontSize: 34 }}>{ing.emoji}</span>
-                <span
+                <Interactive.Span name="Ingredient emoji" style={{ fontSize: 34 }}>
+                  {ing.emoji}
+                </Interactive.Span>
+                <Interactive.Span
+                  name="Ingredient label"
                   style={{
                     fontFamily: EDIT_CONFIG.fontFamily,
                     fontWeight: 700,
@@ -83,17 +113,31 @@ export const IngredientsScene: React.FC<{ durationInFrames: number }> = () => {
                   }}
                 >
                   {ing.text}
-                </span>
-              </div>
+                </Interactive.Span>
+              </Interactive.Div>
             );
           })}
-        </div>
+        </Interactive.Div>
 
         <div style={{ height: 30 }} />
-        <GlowText fontSize={34} weight={700} color={navyDark} glowColor={white} startFrame={DOSAGE_START}>
+        <GlowText
+          name="Dosage line 1"
+          fontSize={34}
+          weight={700}
+          color={navyDark}
+          glowColor={white}
+          startFrame={DOSAGE_START}
+        >
           recomendado: 3 al 5% del peso ⚖️
         </GlowText>
-        <GlowText fontSize={30} weight={600} color={navyDark} glowColor={white} startFrame={DOSAGE_START + 6}>
+        <GlowText
+          name="Dosage line 2"
+          fontSize={30}
+          weight={600}
+          color={navyDark}
+          glowColor={white}
+          startFrame={DOSAGE_START + 6}
+        >
           ideal de tu gato
         </GlowText>
       </AbsoluteFill>

@@ -1,5 +1,13 @@
-import { Audio, Sequence, staticFile } from "remotion";
-import { EDIT_CONFIG } from "../config/editConfig";
+import { Sequence, staticFile } from "remotion";
+import { Audio } from "@remotion/media";
+import { linearTiming, TransitionSeries } from "@remotion/transitions";
+import { fade } from "@remotion/transitions/fade";
+import { slide } from "@remotion/transitions/slide";
+import {
+  EDIT_CONFIG,
+  TRANSITION_START_FRAMES,
+  TRANSITIONS,
+} from "../config/editConfig";
 import { SearchIntroScene } from "../scenes/SearchIntroScene";
 import { IngredientsScene } from "../scenes/IngredientsScene";
 import { CatsEatingScene } from "../scenes/CatsEatingScene";
@@ -10,47 +18,70 @@ import { CTAScene } from "../scenes/CTAScene";
 
 const { scenes, sfx } = EDIT_CONFIG;
 
-// Scene order + a short whoosh under every cut (the search-intro and
-// ingredients scenes carry their own internal sound design, so cuts
-// around them are quieter).
-const order = [
-  { key: "searchIntro", duration: scenes.searchIntro, Component: SearchIntroScene, whooshOut: false },
-  { key: "ingredients", duration: scenes.ingredients, Component: IngredientsScene, whooshOut: true },
-  { key: "catsEating", duration: scenes.catsEating, Component: CatsEatingScene, whooshOut: true },
-  { key: "bowl", duration: scenes.bowl, Component: BowlScene, whooshOut: true },
-  { key: "pao", duration: scenes.pao, Component: PaoScene, whooshOut: true },
-  { key: "jinjin", duration: scenes.jinjin, Component: JinjinScene, whooshOut: true },
-  { key: "cta", duration: scenes.cta, Component: CTAScene, whooshOut: false },
-] as const;
-
+// Transitions are deliberately restrained -- the cut still carries the
+// edit. `slide` continues an existing lateral motion, `dissolve` marks a
+// change of world (UI -> documentary desk), `fade` closes the piece.
 export const PuraAlegriaReel: React.FC = () => {
-  const cuts: number[] = [];
-  {
-    let cursor = 0;
-    for (const scene of order) {
-      cursor += scene.duration;
-      if (scene.whooshOut) cuts.push(cursor);
-    }
-  }
-
   return (
     <>
-      {(() => {
-        let from = 0;
-        return order.map((scene) => {
-          const seq = (
-            <Sequence key={scene.key} from={from} durationInFrames={scene.duration}>
-              <scene.Component durationInFrames={scene.duration} />
-            </Sequence>
-          );
-          from += scene.duration;
-          return seq;
-        });
-      })()}
+      <TransitionSeries>
+        <TransitionSeries.Sequence durationInFrames={scenes.searchIntro}>
+          <SearchIntroScene />
+        </TransitionSeries.Sequence>
+        <TransitionSeries.Transition
+          presentation={slide({ direction: "from-right" })}
+          timing={linearTiming({ durationInFrames: TRANSITIONS.slide })}
+        />
 
-      {cuts.map((cutFrame) => (
-        <Sequence key={cutFrame} from={cutFrame - 5} durationInFrames={14}>
-          <Audio src={staticFile(sfx.whoosh)} volume={0.3} />
+        <TransitionSeries.Sequence durationInFrames={scenes.ingredients}>
+          <IngredientsScene />
+        </TransitionSeries.Sequence>
+        <TransitionSeries.Transition
+          presentation={fade()}
+          timing={linearTiming({ durationInFrames: TRANSITIONS.dissolve })}
+        />
+
+        <TransitionSeries.Sequence durationInFrames={scenes.catsEating}>
+          <CatsEatingScene />
+        </TransitionSeries.Sequence>
+        <TransitionSeries.Transition
+          presentation={slide({ direction: "from-right" })}
+          timing={linearTiming({ durationInFrames: TRANSITIONS.slide })}
+        />
+
+        <TransitionSeries.Sequence durationInFrames={scenes.bowl}>
+          <BowlScene />
+        </TransitionSeries.Sequence>
+        <TransitionSeries.Transition
+          presentation={slide({ direction: "from-right" })}
+          timing={linearTiming({ durationInFrames: TRANSITIONS.slide })}
+        />
+
+        <TransitionSeries.Sequence durationInFrames={scenes.pao}>
+          <PaoScene />
+        </TransitionSeries.Sequence>
+        <TransitionSeries.Transition
+          presentation={slide({ direction: "from-right" })}
+          timing={linearTiming({ durationInFrames: TRANSITIONS.slide })}
+        />
+
+        <TransitionSeries.Sequence durationInFrames={scenes.jinjin}>
+          <JinjinScene />
+        </TransitionSeries.Sequence>
+        <TransitionSeries.Transition
+          presentation={fade()}
+          timing={linearTiming({ durationInFrames: TRANSITIONS.fade })}
+        />
+
+        <TransitionSeries.Sequence durationInFrames={scenes.cta}>
+          <CTAScene />
+        </TransitionSeries.Sequence>
+      </TransitionSeries>
+
+      {/* a light whoosh under each transition, glueing the cut */}
+      {TRANSITION_START_FRAMES.map((f) => (
+        <Sequence key={f} from={f - 4} durationInFrames={14}>
+          <Audio src={staticFile(sfx.whoosh)} volume={0.28} />
         </Sequence>
       ))}
     </>

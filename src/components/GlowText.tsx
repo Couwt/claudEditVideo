@@ -1,62 +1,65 @@
-import { interpolate, useCurrentFrame } from "remotion";
+import { Interactive, interpolate, useCurrentFrame } from "remotion";
 import { EDIT_CONFIG } from "../config/editConfig";
-import { powerOut } from "../config/easing";
+import { EASE_OUT } from "../config/easing";
 
 type Props = {
   children: React.ReactNode;
+  name: string;
   fontSize: number;
   color?: string;
   glowColor?: string;
   weight?: number;
   startFrame?: number;
-  style?: React.CSSProperties;
 };
 
-// Centered text with a soft luminous halo that breathes in on entrance --
-// the "detalle de luminosidad en las letras" look, reused everywhere text
-// needs to feel premium rather than flat.
+// Centered text with a soft luminous halo that swells on entrance then
+// settles -- the "detalle de luminosidad en las letras" look, reused
+// wherever text needs to feel premium rather than flat.
 export const GlowText: React.FC<Props> = ({
   children,
+  name,
   fontSize,
   color = EDIT_CONFIG.brand.white,
   glowColor = EDIT_CONFIG.brand.orange,
   weight = 800,
   startFrame = 0,
-  style,
 }) => {
   const frame = useCurrentFrame();
-  const local = frame - startFrame;
-
-  const appear = interpolate(local, [0, 14], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: powerOut(2),
-  });
-  // glow pulses in a bit stronger right on entrance, then settles
-  const glowPulse = interpolate(local, [0, 10, 26], [0, 1.6, 0.9], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
+  const glow = interpolate(
+    frame,
+    [startFrame, startFrame + 10, startFrame + 26],
+    [0, 28, 16],
+    { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
+  );
 
   return (
-    <div
+    <Interactive.Div
+      name={name}
       style={{
         fontFamily: EDIT_CONFIG.fontFamily,
         fontWeight: weight,
         fontSize,
         color,
         textAlign: "center",
-        opacity: appear,
-        transform: `translateY(${(1 - appear) * 18}px)`,
-        textShadow: [
-          `0 0 ${18 * glowPulse}px ${glowColor}`,
-          `0 0 ${44 * glowPulse}px ${glowColor}66`,
-          "0 3px 0 rgba(0,0,0,0.2)",
-        ].join(", "),
-        ...style,
+        textShadow: `0 0 ${glow}px ${glowColor}, 0 0 ${glow * 2.5}px ${glowColor}66, 0 3px 0 rgba(0,0,0,0.2)`,
+        opacity: interpolate(frame, [startFrame, startFrame + 14], [0, 1], {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+          easing: EASE_OUT,
+        }),
+        translate: interpolate(
+          frame,
+          [startFrame, startFrame + 14],
+          ["0px 18px", "0px 0px"],
+          {
+            extrapolateLeft: "clamp",
+            extrapolateRight: "clamp",
+            easing: EASE_OUT,
+          },
+        ),
       }}
     >
       {children}
-    </div>
+    </Interactive.Div>
   );
 };
